@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>K.E ShopLink Africa</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header>
+    <h1>K.E ShopLink Africa</h1>
+    <p>One marketplace. Thousands of possibilities.</p>
+</header>
+
+<nav>
+    <a href="#">Home</a>
+    <a href="#categories">Categories</a>
+    <a href="#products">Products</a>
+    <a href="#sell">Sell</a>
+</nav>
+
+<main>
+
+<section class="welcome">
+    <h2>Find What You Need</h2>
+    <p>Discover products from independent sellers across East Africa.</p>
+    <input type="text" id="searchInput" placeholder="Search for products...">
+</section>
+
+<section id="categories">
+    <h2>Shop by Category</h2>
+    <div class="categories">
+        <button class="category" data-category="all">All</button>
+        <button class="category" data-category="electronics">📱 Electronics</button>
+        <button class="category" data-category="fashion">👕 Fashion</button>
+        <button class="category" data-category="shoes">👟 Shoes</button>
+        <button class="category" data-category="home">🏠 Home</button>
+    </div>
+</section>
+
+<!-- SELLER DASHBOARD -->
+<section id="sellerDashboard">
+    <h2>Seller Dashboard</h2>
+
+    <div class="dashboard-card">
+        <h3>My Products</h3>
+        <p>Total Products Listed:</p>
+        <h2 id="totalProducts">0</h2>
+    </div>
+
+    <div class="dashboard-card">
+        <h3>Products by Category</h3>
+        <p>Electronics: <span id="electronicsCount">0</span></p>
+        <p>Fashion: <span id="fashionCount">0</span></p>
+        <p>Shoes: <span id="shoesCount">0</span></p>
+        <p>Home: <span id="homeCount">0</span></p>
+    </div>
+
+    <div class="recent-product">
+        <h3>Recently Added Product</h3>
+        <p id="recentProduct">No products added yet.</p>
+    </div>
+</section>
+
+<!-- PRODUCTS -->
+<section id="products">
+    <h2>Featured Products</h2>
+
+    <div class="sorting">
+        <label for="sortProducts">Sort products:</label>
+        <select id="sortProducts">
+            <option value="newest">Newest First</option>
+            <option value="oldest">Oldest First</option>
+            <option value="low-high">Price: Low to High</option>
+            <option value="high-low">Price: High to Low</option>
+        </select>
+    </div>
+
+    <div class="product-grid"></div>
+</section>
+
+<!-- PRODUCT DETAILS -->
+<section id="productDetails" style="display:none;">
+    <button id="backToProducts">← Back to Products</button>
+    <h2 id="detailName"></h2>
+    <img id="detailImage" src="" alt="Product image" style="max-width:100%;">
+    <p id="detailPrice" class="price"></p>
+    <p id="detailSeller" class="seller"></p>
+    <p id="detailDescription"></p>
+    <p id="detailLocation"></p>
+    <a id="detailContact" class="whatsapp-button"
+       href="#" target="_blank" rel="noopener">Contact Seller</a>
+</section>
+
+<!-- SELLER FORM -->
+<section id="sell">
+    <h2>Sell on K.E ShopLink Africa</h2>
+    <p>List your products and reach more customers.</p>
+
+    <form id="productForm">
+
+        <label for="productDescription">Product Description</label>
+        <textarea id="productDescription"
+            placeholder="Describe your product..." required></textarea>
+
+        <label for="productLocation">Product Location</label>
+        <input type="text" id="productLocation"
+            placeholder="Example: Kampala, Uganda" required>
+
+        <label for="productName">Product Name</label>
+        <input type="text" id="productName"
+            placeholder="Enter product name" required>
+
+        <label for="productPrice">Product Price (UGX)</label>
+        <input type="number" id="productPrice"
+            placeholder="Enter price" min="1" required>
+
+        <label for="sellerName">Seller Name</label>
+        <input type="text" id="sellerName"
+            placeholder="Enter your shop or seller name" required>
+
+        <label for="sellerPhone">WhatsApp Number</label>
+        <input type="tel" id="sellerPhone"
+            placeholder="Example: 256772123456" required>
+
+        <label for="productImage">Product Image</label>
+        <input type="file" id="productImage" accept="image/*">
+
+        <label for="productCategory">Product Category</label>
+        <select id="productCategory" required>
+            <option value="">Choose category</option>
+            <option value="electronics">Electronics</option>
+            <option value="fashion">Fashion</option>
+            <option value="shoes">Shoes</option>
+            <option value="home">Home</option>
+        </select>
+
+        <button type="submit">Submit Product</button>
+    </form>
+
+    <!-- PRODUCT PREVIEW -->
+    <section id="productPreview">
+        <h2>Product Preview</h2>
+        <div class="product-card">
+            <img id="previewImage" src="" alt="Product image" style="max-width:100%;">
+            <button type="button" id="removePreviewImage">Remove Image</button>
+            <h3 id="previewName">Product Name</h3>
+            <p id="previewPrice">UGX 0</p>
+            <p id="previewSeller">Seller Name</p>
+            <p id="previewDescription">Product description</p>
+            <p id="previewLocation">Product location</p>
+        </div>
+    </section>
+
+    <p id="formMessage"></p>
+</section>
+
+</main>
+
+<footer>
+    <p>© 2026 K.E ShopLink Africa</p>
+    <p>Connecting Buyers and Sellers Across Africa.</p>
+</footer>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const searchInput = document.getElementById("searchInput");
+    const categoryButtons = document.querySelectorAll(".category");
+    const productForm = document.getElementById("productForm");
+    const formMessage = document.getElementById("formMessage");
+    const cardsContainer = document.querySelector(".product-grid");
+    const productsSection = document.getElementById("products");
+    const detailsSection = document.getElementById("productDetails");
+    const sortProducts = document.getElementById("sortProducts");
+
+    let selectedCategory = "all";
+    let selectedSort = "newest";
+    let editingProduct = null;
+    let removeProductImage = false;
+    let savedProducts = [];
+
+    // LOAD SAVED PRODUCTS
+    try {
+        savedProducts = JSON.parse(
+            localStorage.getItem("keShopProducts") || "[]"
+        );
+
+        if (!Array.isArray(savedProducts)) {
+            savedProducts = [];
+        }
+    } catch (error) {
+        savedProducts = [];
+    }
+
+    // GIVE OLDER PRODUCTS A DATE
+    const migrationTime = Date.now();
+
+    savedProducts.forEach(function (item, index) {
+        if (!item.dateAdded) {
+            item.dateAdded = migrationTime -
+                (savedProducts.length - index);
+        }
+    });
+
+    // FOUR SAMPLE PRODUCTS
+    const sampleProducts = [
+        {
+            id: "sample-headphones",
+            name: "Wireless Headphones",
+            price: 45000,
+            seller: "Sample Store",
+            phone: "",
+            category: "electronics",
+            image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500",
+            description: "Wireless headphones.",
+            location: "Kampala, Uganda",
+            dateAdded: 1,
+            isSample: true
+        },
+        {
+            id: "sample-sneakers",
+            name: "Sports Sneakers",
+            price: 85000,
+            seller: "Fashion Hub",
+            phone: "",
+            category: "shoes",
+            image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500",
+            description: "Sports sneakers.",
+            location: "Kampala, Uganda",
+            dateAdded: 2,
+            isSample: true
+        },
+        {
+            id: "sample-watch",
+            name: "Classic Wristwatch",
+            price: 60000,
+            seller: "Time Zone",
+            phone: "",
+            category: "fashion",
+            image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500",
+            description: "Classic wristwatch.",
+            location: "Kampala, Uganda",
+            dateAdded: 3,
+            isSample: true
+        },
+        {
+            id: "sample-phone",
+            name: "Smartphone",
+            price: 350000,
+            seller: "Tech Store",
+            phone: "",
+            category: "electronics",
+            image: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=500",
+            description: "Smartphone.",
+            location: "Kampala, Uganda",
+            dateAdded: 4,
+            isSample: true
+        }
+    ];
+
+    // ADD SAMPLE PRODUCTS ONLY ONCE
+    if (localStorage.getItem("keShopSamplesInitialized") !== "true") {
+
+        sampleProducts.forEach(function (sample) {
+            if (!savedProducts.some(function (item) {
+                return item.id === sample.id;
+            })) {
+                savedProducts.push(sample);
+            }
+        });
+
+        try {
+            localStorage.setItem(
+                "keShopProducts",
+                JSON.stringify(savedProducts)
+            );
+
+            localStorage.setItem("keShopSamplesInitialized", "true");
+
+        } catch (error) {
+            formMessage.textContent =
+                "Browser storage is full. Some products may not be saved.";
+        }
+    }
+
+    // SAVE PRODUCTS SAFELY
+    function saveProducts() {
+        try {
+            localStorage.setItem(
+                "keShopProducts",
+                JSON.stringify(savedProducts)
+            );
+            return true;
+        } catch (error) {
+            return false;
+        }
+    }
+
+    // UPDATE SELLER DASHBOARD
+    function updateDashboard() {
+
+        const myProducts = savedProducts.filter(
+            item => !item.isSample
+        );
+
+        document.getElementById("totalProducts").textContent =
+            myProducts.length;
+
+        document.getElementById("electronicsCount").textContent =
+            myProducts.filter(item => item.category === "electronics").length;
+
+        document.getElementById("fashionCount").textContent =
+            myProducts.filter(item => item.category === "fashion").length;
+
+        document.getElementById("shoesCount").textContent =
+            myProducts.filter(item => item.category === "shoes").length;
+
+        document.getElementById("homeCount").textContent =
+            myProducts.filter(item => item.category === "home").length;
+
+        const recentProduct = document.getElementById("recentProduct");
+
+        if (myProducts.length > 0) {
+            const latest = myProducts.reduce(function (a, b) {
+                return (b.dateAdded || 0) > (a.dateAdded || 0) ? b : a;
+            });
+
+            recentProduct.textContent = latest.name;
+        } else {
+            recentProduct.textContent = "No products added yet.";
+        }
+    }
+
+    // BACK BUTTON
+    document.getElementById("backToProducts").addEventListener("click", function () {
+        detailsSection.style.display = "none";
+        productsSection.style.display = "block";
+        productsSection.scrollIntoView({ behavior: "smooth" });
+    });
+
+    // LIVE PRODUCT PREVIEW
+    const previewFields = [
+        "productName",
+        "productPrice",
+        "sellerName",
+        "productDescription",
+        "productLocation"
+    ];
+
+    function updatePreview() {
+
+        const name = document.getElementById("productName").value;
+        const price = document.getElementById("productPrice").value;
+        const seller = document.getElementById("sellerName").value;
+        const description = document.getElementById("productDescription").value;
+        const location = document.getElementById("productLocation").value;
+
+        document.getElementById("previewName").textContent =
+            name || "Product Name";
+
+        document.getElementById("previewPrice").textContent =
+            price ? "UGX " + Number(price).toLocaleString("en-UG") : "UGX 0";
+
+        document.getElementById("previewSeller").textContent =
+            seller || "Seller Name";
+
+        document.getElementById("previewDescription").textContent =
+            description || "Product description";
+
+        document.getElementById("previewLocation").textContent =
+            location || "Product location";
+    }
+
+    previewFields.forEach(function (fieldId) {
+        document.getElementById(fieldId).addEventListener("input", updatePreview);
+    });
+
+    // IMAGE PREVIEW
+    document.getElementById("productImage").addEventListener("change", function () {
+
+        const file = this.files[0];
+        const previewImage = document.getElementById("previewImage");
+
+        if (!file) return;
+
+        if (!file.type.startsWith("image/")) {
+            formMessage.textContent = "Please choose an image file.";
+            this.value = "";
+            return;
+        }
+
+        removeProductImage = false;
+
+        const reader = new FileReader();
+
+        reader.onload = function (event) {
+            previewImage.src = event.target.result;
+            previewImage.style.display = "block";
+        };
+
+        reader.readAsDataURL(file);
+    });
+
+    // REMOVE IMAGE
+    document.getElementById("removePreviewImage").addEventListener("click", function () {
+
+        document.getElementById("productImage").value = "";
+        removeProductImage = true;
+
+        const previewImage = document.getElementById("previewImage");
+
+        previewImage.src = "https://placehold.co/400x300?text=No+Product+Image";
+        previewImage.style.display = "block";
+    });
+
+    // SEARCH AND CATEGORY FILTERING
+    function filterProducts() {
+
+        const term = searchInput.value.toLowerCase().trim();
+        const cards = document.querySelectorAll("#products .product-card");
+
+        cards.forEach(function (card) {
+
+            const text = card.textContent.toLowerCase();
+            const category = card.dataset.category;
+
+            const matchesSearch = text.includes(term);
+
+            const matchesCategory =
+                selectedCategory === "all" ||
+                category === selectedCategory;
+
+            card.style.display =
+                matchesSearch && matchesCategory ? "" : "none";
+        });
+    }
+
+    searchInput.addEventListener("input", filterProducts);
+
+    categoryButtons.forEach(function (button) {
+        button.addEventListener("click", function () {
+            selectedCategory = button.dataset.category;
+            filterProducts();
+        });
+    });
+
+    // SHOW PRODUCT DETAILS
+    function showProductDetails(item) {
+
+        document.getElementById("detailName").textContent = item.name;
+
+        document.getElementById("detailPrice").textContent =
+            "UGX " + Number(item.price).toLocaleString("en-UG");
+
+        document.getElementById("detailSeller").textContent =
+            "Seller: " + item.seller;
+
+        document.getElementById("detailDescription").textContent =
+            "Description: " + (item.description || "Not provided");
+
+        document.getElementById("detailLocation").textContent =
+            "Location: " + (item.location || "Not provided");
+
+        const detailImage = document.getElementById("detailImage");
+
+        detailImage.src = item.image || "";
+        detailImage.style.display = item.image ? "block" : "none";
+
+        const detailContact = document.getElementById("detailContact");
+
+        if (item.phone) {
+            detailContact.href =
+                "https://wa.me/" + item.phone +
+                "?text=" + encodeURIComponent(
+                    "Hello, I am interested in your " + item.name
+                );
+
+            detailContact.style.display = "inline-block";
+        } else {
+            detailContact.style.display = "none";
+        }
+
+        productsSection.style.display = "none";
+        detailsSection.style.display = "block";
+
+        detailsSection.scrollIntoView({ behavior: "smooth" });
+    }
+
+    // CREATE PRODUCT CARD
+    function createProduct(item) {
+
+        const product = document.createElement("article");
+
+        product.className = "product-card user-product-card";
+        product.dataset.category = item.category;
+
+        const productImage = document.createElement("img");
+
+        productImage.src = item.image ||
+            "https://placehold.co/400x300?text=No+Product+Image";
+
+        productImage.alt = item.name;
+        productImage.loading = "lazy";
+
+        productImage.onerror = function () {
+            this.src = "https://placehold.co/400x300?text=No+Image";
+        };
+
+        product.appendChild(productImage);
+
+        const heading = document.createElement("h3");
+        heading.textContent = item.name;
+
+        const priceText = document.createElement("p");
+        priceText.className = "price";
+        priceText.textContent =
+            "UGX " + Number(item.price).toLocaleString("en-UG");
+
+        const sellerText = document.createElement("p");
+        sellerText.className = "seller";
+        sellerText.textContent = "Seller: " + item.seller;
+
+        product.appendChild(heading);
+        product.appendChild(priceText);
+        product.appendChild(sellerText);
+
+        // CONTACT SELLER
+        if (item.phone) {
+
+            const contactButton = document.createElement("a");
+
+            contactButton.className = "whatsapp-button";
+            contactButton.href =
+                "https://wa.me/" + item.phone +
+                "?text=" + encodeURIComponent(
+                    "Hello, I am interested in your " + item.name +
+                    ". Is it available?"
+                );
+
+            contactButton.target = "_blank";
+            contactButton.rel = "noopener";
+            contactButton.textContent = "Contact Seller";
+
+            contactButton.addEventListener("click", function (event) {
+                event.stopPropagation();
+            });
+
+            product.appendChild(contactButton);
+        }
+
+        // OPEN PRODUCT DETAILS
+        product.addEventListener("click", function () {
+            showProductDetails(item);
+        });
+
+        // EDIT BUTTON
+        const editButton = document.createElement("button");
+
+        editButton.textContent = "Edit Product";
+        editButton.className = "edit-button";
+
+        editButton.addEventListener("click", function (event) {
+
+            event.stopPropagation();
+
+            editingProduct = item;
+            removeProductImage = false;
+
+            document.getElementById("productDescription").value =
+                item.description || "";
+
+            document.getElementById("productLocation").value =
+                item.location || "";
+
+            document.getElementById("productName").value = item.name;
+            document.getElementById("productPrice").value = item.price;
+            document.getElementById("sellerName").value = item.seller;
+            document.getElementById("sellerPhone").value = item.phone || "";
+            document.getElementById("productCategory").value = item.category;
+
+            document.getElementById("productImage").value = "";
+
+            const previewImage = document.getElementById("previewImage");
+
+            previewImage.src = item.image || "";
+            previewImage.style.display = item.image ? "block" : "none";
+
+            updatePreview();
+
+            formMessage.textContent = "You are editing this product.";
+
+            document.getElementById("sell").scrollIntoView({
+                behavior: "smooth"
+            });
+        });
+
+        product.appendChild(editButton);
+
+        // DELETE BUTTON
+        const deleteButton = document.createElement("button");
+
+        deleteButton.textContent = "Delete Product";
+        deleteButton.className = "delete-button";
+
+        deleteButton.addEventListener("click", function (event) {
+
+            event.stopPropagation();
+
+            const confirmed = confirm(
+                "Are you sure you want to delete this product?"
+            );
+
+            if (!confirmed) return;
+
+            const previousProducts = [...savedProducts];
+
+            savedProducts = savedProducts.filter(function (savedItem) {
+                return savedItem !== item;
+            });
+
+            if (!saveProducts()) {
+                savedProducts = previousProducts;
+                formMessage.textContent =
+                    "Could not update saved products.";
+                return;
+            }
+
+            renderSortedProducts();
+            filterProducts();
+            updateDashboard();
+
+            formMessage.textContent = "Product deleted.";
+        });
+
+        product.appendChild(deleteButton);
+
+        cardsContainer.appendChild(product);
+    }
+
+    // SORT AND DISPLAY ALL PRODUCTS
+    function renderSortedProducts() {
+
+        const sortedProducts = [...savedProducts];
+
+        if (selectedSort === "newest") {
+
+            sortedProducts.sort((a, b) =>
+                (b.dateAdded || 0) - (a.dateAdded || 0)
+            );
+
+        } else if (selectedSort === "oldest") {
+
+            sortedProducts.sort((a, b) =>
+                (a.dateAdded || 0) - (b.dateAdded || 0)
+            );
+
+        } else if (selectedSort === "low-high") {
+
+            sortedProducts.sort((a, b) =>
+                Number(a.price) - Number(b.price)
+            );
+
+        } else if (selectedSort === "high-low") {
+
+            sortedProducts.sort((a, b) =>
+                Number(b.price) - Number(a.price)
+            );
+        }
+
+        // CLEAR OLD CARDS BEFORE DISPLAYING AGAIN
+        cardsContainer.innerHTML = "";
+
+        sortedProducts.forEach(function (item) {
+            createProduct(item);
+        });
+    }
+
+    // DISPLAY ALL PRODUCTS
+    renderSortedProducts();
+
+    // INITIAL DASHBOARD
+    updateDashboard();
+
+    // PRODUCT SORTING
+    sortProducts.addEventListener("change", function () {
+
+        selectedSort = sortProducts.value;
+
+        renderSortedProducts();
+        filterProducts();
+    });
+
+    // READ IMAGE FILE
+    function readImageFile(file) {
+
+        return new Promise(function (resolve, reject) {
+
+            const reader = new FileReader();
+
+            reader.onload = function () {
+                resolve(reader.result);
+            };
+
+            reader.onerror = function () {
+                reject(new Error("Image could not be read."));
+            };
+
+            reader.readAsDataURL(file);
+        });
+    }
+
+    // ADD, EDIT AND SAVE PRODUCTS
+    productForm.addEventListener("submit", async function (event) {
+
+        event.preventDefault();
+
+        const name = document.getElementById("productName").value.trim();
+        const price = document.getElementById("productPrice").value;
+        const seller = document.getElementById("sellerName").value.trim();
+        const phone = document.getElementById("sellerPhone").value.trim();
+        const category = document.getElementById("productCategory").value;
+        const imageInput = document.getElementById("productImage");
+        const imageFile = imageInput.files[0];
+
+        const description =
+            document.getElementById("productDescription").value.trim();
+
+        const location =
+            document.getElementById("productLocation").value.trim();
+
+        // VALIDATE DETAILS
+        if (
+            !name ||
+            !price ||
+            Number(price) <= 0 ||
+            !seller ||
+            !description ||
+            !location ||
+            !/^256\d{9}$/.test(phone) ||
+            !category
+        ) {
+            formMessage.textContent =
+                "Please enter valid details. Use a WhatsApp number starting with 256 followed by 9 digits.";
+            return;
+        }
+
+        // KEEP OR REPLACE IMAGE
+        let image = removeProductImage
+            ? ""
+            : (editingProduct ? editingProduct.image || "" : "");
+
+        if (imageFile) {
+
+            if (!imageFile.type.startsWith("image/")) {
+                formMessage.textContent = "Please choose a valid image.";
+                return;
+            }
+
+            try {
+                image = await readImageFile(imageFile);
+            } catch (error) {
+                formMessage.textContent =
+                    "Could not read the selected image.";
+                return;
+            }
+        }
+
+        // CREATE UPDATED PRODUCT
+        const updatedProduct = {
+            ...(editingProduct || {}),
+            name: name,
+            price: Number(price),
+            seller: seller,
+            phone: phone,
+            category: category,
+            image: image,
+            description: description,
+            location: location,
+
+            dateAdded: editingProduct
+                ? (editingProduct.dateAdded || Date.now())
+                : Date.now()
+        };
+
+        const previousProducts = [...savedProducts];
+
+        if (editingProduct !== null) {
+
+            const index = savedProducts.indexOf(editingProduct);
+
+            if (index === -1) {
+                formMessage.textContent =
+                    "This product cannot be edited.";
+                return;
+            }
+
+            savedProducts[index] = updatedProduct;
+
+        } else {
+
+            savedProducts.push(updatedProduct);
+        }
+
+        if (!saveProducts()) {
+            savedProducts = previousProducts;
+
+            formMessage.textContent =
+                "Could not save product. The image may be too large for browser storage.";
+            return;
+        }
+
+        // UPDATE DASHBOARD AND PRODUCT DISPLAY
+        updateDashboard();
+
+        renderSortedProducts();
+        filterProducts();
+
+        // RESET FORM
+        productForm.reset();
+
+        editingProduct = null;
+        removeProductImage = false;
+
+        document.getElementById("previewImage").src = "";
+        document.getElementById("previewImage").style.display = "none";
+
+        updatePreview();
+
+        formMessage.textContent = "Product saved successfully!";
+    });
+
+    // INITIAL FILTER
+    filterProducts();
+
+});
+</script>
+
+</body>
+</html>
